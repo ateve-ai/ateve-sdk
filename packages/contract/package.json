@@ -1,0 +1,20 @@
+{
+  "name": "@ateve/contract",
+  "version": "0.4.3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "content:check:test": "node check-content.ts test",
+    "media:check:test": "node check-media.ts test",
+    "media:check:preview": "node check-media.ts preview",
+    "live:check": "node check-live.ts && node check-media.ts production && node check-content.ts production",
+    "lint": "node ../../tools/codegen/src/cli.ts validate && redocly lint openapi.json --extends=minimal && node validate-fixtures.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.84.0",
+    "@types/node": "^26.6.11",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@ateve/codegen",
+  "version": "0.4.3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/cli.ts build",
+    "generate:check": "node src/cli.ts check",
+    "lint": "node src/lint.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@ateve/contract": "workspace:*",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

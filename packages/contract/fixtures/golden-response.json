@@ -1,0 +1,25 @@
+{
+  "id": "req_01J9ZK3V6XQ8",
+  "created": 1783776000,
+  "latency_ms": 412,
+  "query": {
+    "original": "climate policy analysis"
+  },
+  "results": [
+    {
+      "id": "results.#0",
+      "title": "New climate framework announced",
+      "url": "https://reuters.com/article/abc",
+      "display_url": "https://reuters.com/article/abc",
+      "published_at": "2026-06-12T08:30:00.000Z",
+      "score": 0.94,
+      "snippet": "The framework introduces...",
+      "highlights": [
+        "The climate framework introduces binding emissions targets.",
+        "The policy includes annual progress reviews."
+      ],
+      "images": [],
+      "is_safe": true
+    }
+  ]
+}

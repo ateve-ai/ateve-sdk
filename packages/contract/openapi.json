@@ -1,0 +1,1772 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ateve API — SDK contract",
+    "version": "0.4.3",
+    "description": "Search request and response models aligned with live API probes on October 9, 2026 and the October 26, 2026 highlights update. Response text uses the text field for both plain text and Markdown, and may be null when extraction fails."
+  },
+  "tags": [
+    { "name": "Fetch API", "description": "Read the title and Markdown content of a page URL." },
+    {
+      "name": "Decisions API",
+      "description": "Evaluate structured questions and discover supported models."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.ateve.ai"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "ContentFormat": {
+        "type": "string",
+        "enum": ["text", "markdown"],
+        "description": "Format of text in search results."
+      },
+      "UserLocation": {
+        "type": "object",
+        "description": "UserLocation model for POST /v1/search.",
+        "x-sdk-kind": "request",
+        "properties": {
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "region": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone; each SDK retains its existing platform validation."
+          }
+        },
+        "additionalProperties": false
+      },
+      "LocaleSettings": {
+        "type": "object",
+        "description": "LocaleSettings model for POST /v1/search.",
+        "x-sdk-kind": "request",
+        "properties": {
+          "mkt": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "user_location": {
+            "$ref": "#/components/schemas/UserLocation"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TextOptions": {
+        "type": "object",
+        "description": "Options for retrieving full text. Passing an empty object enables text with server defaults.",
+        "x-sdk-kind": "request",
+        "properties": {
+          "max_characters": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Per-result text character limit after format conversion; server default 5000."
+          },
+          "format": {
+            "$ref": "#/components/schemas/ContentFormat",
+            "default": "text"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContentOptions": {
+        "type": "object",
+        "description": "ContentOptions model for POST /v1/search.",
+        "x-sdk-kind": "request",
+        "properties": {
+          "highlights": {
+            "type": "boolean",
+            "default": false,
+            "description": "Request concise, query-relevant excerpts in addition to snippets."
+          },
+          "text": {
+            "$ref": "#/components/schemas/TextOptions"
+          },
+          "favicon": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchRequest": {
+        "type": "object",
+        "description": "SearchRequest model for POST /v1/search.",
+        "x-sdk-kind": "request",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "date_range": {
+            "type": "string",
+            "description": "day, week, month, year, YYYY-MM-DD, or open/closed YYYY-MM-DD..YYYY-MM-DD range; empty input retains current SDK behavior."
+          },
+          "locale": {
+            "$ref": "#/components/schemas/LocaleSettings"
+          },
+          "include_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 300
+          },
+          "exclude_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 300
+          },
+          "content": {
+            "$ref": "#/components/schemas/ContentOptions"
+          },
+          "safe_search": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["query"]
+      },
+      "ImageItem": {
+        "type": "object",
+        "description": "ImageItem model for POST /v1/search.",
+        "x-sdk-kind": "response",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": ["integer", "null"]
+          },
+          "height": {
+            "type": ["integer", "null"]
+          },
+          "alt": {
+            "type": ["string", "null"]
+          }
+        },
+        "additionalProperties": true,
+        "required": ["url", "width", "height", "alt"]
+      },
+      "QueryInfo": {
+        "type": "object",
+        "description": "QueryInfo model for POST /v1/search.",
+        "x-sdk-kind": "response",
+        "properties": {
+          "original": {
+            "type": "string",
+            "description": "The submitted search query."
+          }
+        },
+        "additionalProperties": true,
+        "required": ["original"]
+      },
+      "SearchResult": {
+        "type": "object",
+        "description": "SearchResult model for POST /v1/search.",
+        "x-sdk-kind": "response",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "display_url": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "score": {
+            "type": "number"
+          },
+          "snippet": {
+            "type": "string",
+            "description": "Excerpt returned with every result, including when highlights or full text are requested."
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Concise, query-relevant excerpts returned alongside the snippet when content.highlights is true."
+          },
+          "text": {
+            "type": ["string", "null"],
+            "description": "Extracted content when content.text is requested, in the selected text or Markdown format. Null when extraction fails; omitted when text is not requested."
+          },
+          "favicon": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageItem"
+            }
+          },
+          "is_safe": {
+            "type": ["boolean", "null"]
+          }
+        },
+        "additionalProperties": true,
+        "required": ["images"]
+      },
+      "SearchResponse": {
+        "type": "object",
+        "description": "SearchResponse model for POST /v1/search.",
+        "x-sdk-kind": "response",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "query": {
+            "$ref": "#/components/schemas/QueryInfo"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["id", "created", "latency_ms", "query", "results"]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "description": "Structured API error metadata.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "param": {
+            "type": "string"
+          },
+          "doc_url": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "API error envelope.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ImageSearchRequest": {
+        "type": "object",
+        "description": "Keyword search for images.",
+        "x-sdk-kind": "request",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "\\S"
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Maximum results to return. Defaults to 10 on the server."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["query"]
+      },
+      "ImageSearchResult": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": ["string", "null"]
+          },
+          "url": {
+            "type": ["string", "null"],
+            "description": "Image file URL."
+          },
+          "published_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "width": {
+            "type": ["integer", "null"],
+            "description": "Width in pixels."
+          },
+          "height": {
+            "type": ["integer", "null"],
+            "description": "Height in pixels."
+          },
+          "alt": {
+            "type": ["string", "null"]
+          },
+          "host_page_url": {
+            "type": ["string", "null"],
+            "description": "Page containing the image."
+          }
+        },
+        "additionalProperties": true,
+        "required": ["id"]
+      },
+      "ImageSearchResponse": {
+        "type": "object",
+        "description": "Results from POST /v1/images.",
+        "x-sdk-kind": "response",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "query": {
+            "$ref": "#/components/schemas/QueryInfo"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageSearchResult"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["id", "created", "latency_ms", "query", "results"]
+      },
+      "VideoSearchRequest": {
+        "type": "object",
+        "description": "Keyword search for videos.",
+        "x-sdk-kind": "request",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "\\S"
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Maximum results to return. Defaults to 10 on the server."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["query"]
+      },
+      "VideoSearchResult": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": ["string", "null"]
+          },
+          "url": {
+            "type": ["string", "null"],
+            "description": "Video watch page URL."
+          },
+          "published_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "width": {
+            "type": ["integer", "null"],
+            "description": "Width in pixels."
+          },
+          "height": {
+            "type": ["integer", "null"],
+            "description": "Height in pixels."
+          },
+          "site_name": {
+            "type": ["string", "null"]
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "summary": {
+            "type": ["string", "null"]
+          },
+          "duration_seconds": {
+            "type": ["integer", "null"],
+            "description": "Duration in seconds."
+          },
+          "embedding_url": {
+            "type": ["string", "null"],
+            "description": "Embeddable player URL."
+          }
+        },
+        "additionalProperties": true,
+        "required": ["id"]
+      },
+      "VideoSearchResponse": {
+        "type": "object",
+        "description": "Results from POST /v1/videos.",
+        "x-sdk-kind": "response",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "query": {
+            "$ref": "#/components/schemas/QueryInfo"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VideoSearchResult"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["id", "created", "latency_ms", "query", "results"]
+      },
+      "FetchRequest": {
+        "type": "object",
+        "x-sdk-kind": "request",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "description": "An HTTP(S) URL with a hostname and without a username or password."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "FetchResponse": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Page title, or the empty string when unavailable."
+          },
+          "content": {
+            "type": "string",
+            "description": "Extracted page content in Markdown."
+          }
+        },
+        "additionalProperties": true,
+        "required": ["title", "content"]
+      },
+      "ChoiceQuestion": {
+        "type": "object",
+        "x-sdk-kind": "request",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "choice"
+          },
+          "instructions": {
+            "type": ["string", "object", "array", "null"],
+            "maxLength": 8192
+          },
+          "criteria": {
+            "type": "object",
+            "additionalProperties": {},
+            "minProperties": 2,
+            "maxProperties": 255
+          }
+        },
+        "additionalProperties": false,
+        "required": ["type", "criteria"]
+      },
+      "ScoreQuestion": {
+        "type": "object",
+        "x-sdk-kind": "request",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "score"
+          },
+          "instructions": {
+            "type": ["string", "object", "array", "null"],
+            "maxLength": 8192
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": ["string", "object", "array"]
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "additionalProperties": false,
+        "required": ["type", "criteria"]
+      },
+      "NoulQuestion": {
+        "type": "object",
+        "x-sdk-kind": "request",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "noul"
+          },
+          "instructions": {
+            "type": ["string", "object", "array", "null"],
+            "maxLength": 8192
+          },
+          "criteria": {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "object", "array", "null"]
+            },
+            "propertyNames": {
+              "enum": ["false", "true"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["type"]
+      },
+      "DecisionQuestion": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChoiceQuestion"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreQuestion"
+          },
+          {
+            "$ref": "#/components/schemas/NoulQuestion"
+          }
+        ],
+        "x-sdk-kind": "request"
+      },
+      "ChoiceAnswer": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "choice"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "probabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": true,
+        "required": ["type", "choice", "probabilities", "confidence"]
+      },
+      "ScoreAnswer": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "score"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "probabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "legend": {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "object", "array"]
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["type", "score", "probabilities", "confidence", "legend"]
+      },
+      "NoulAnswer": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "noul"
+          },
+          "noul": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": true,
+        "required": ["type", "noul"]
+      },
+      "DecisionAnswer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChoiceAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/NoulAnswer"
+          }
+        ],
+        "x-sdk-kind": "response"
+      },
+      "DecisionRequest": {
+        "type": "object",
+        "x-sdk-kind": "request",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model ID or alias. The server defaults to ateve-jev-v1."
+          },
+          "state": {
+            "type": ["string", "object", "array"]
+          },
+          "questions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DecisionQuestion"
+            },
+            "minProperties": 1,
+            "maxProperties": 32
+          }
+        },
+        "additionalProperties": false,
+        "required": ["state", "questions"]
+      },
+      "DecisionUsage": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Always zero for Decisions API responses."
+          }
+        },
+        "additionalProperties": true,
+        "required": ["input_tokens", "output_tokens"]
+      },
+      "DecisionResponse": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DecisionAnswer"
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/DecisionUsage"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["model", "answers", "usage"]
+      },
+      "ModelInfo": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "release_date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["name", "description", "release_date"]
+      },
+      "ListModelsResponse": {
+        "type": "object",
+        "x-sdk-kind": "response",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelInfo"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["models"]
+      }
+    },
+    "responses": {
+      "MediaError400": {
+        "description": "Invalid request",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "invalid_parameter",
+                    "message": "Invalid request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError401": {
+        "description": "Invalid API key",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "invalid_api_key",
+                    "message": "Invalid API key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError402": {
+        "description": "Insufficient credit",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "insufficient_credit",
+                    "message": "Insufficient credit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError403": {
+        "description": "Payment required",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "payment_required",
+                    "message": "Payment required"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError404": {
+        "description": "Unknown route",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "not_found",
+                    "message": "Unknown route"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError405": {
+        "description": "Unsupported method",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "method_not_allowed",
+                    "message": "Unsupported method"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError415": {
+        "description": "Unsupported media type",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "invalid_parameter",
+                    "message": "Unsupported media type"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError429": {
+        "description": "Rate limit exceeded",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "Retry-After": {
+            "description": "Seconds or HTTP date; surfaced as a hint without retrying.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "rate_limit_exceeded",
+                    "message": "Rate limit exceeded"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError500": {
+        "description": "Internal error",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "server_error",
+                    "message": "Internal error"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError502": {
+        "description": "Upstream unavailable",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "service_unavailable",
+                    "message": "Upstream unavailable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaError504": {
+        "description": "Upstream timeout",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "id": "req_example_error",
+                  "error": {
+                    "code": "timeout",
+                    "message": "Upstream timeout"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ApiError": {
+        "description": "API error",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ApiRetryableError": {
+        "description": "API error",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/search": {
+      "post": {
+        "operationId": "search",
+        "summary": "Execute one search without automatic retries.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or billing error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds or HTTP date; surfaced as a hint without retrying.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/images": {
+      "post": {
+        "operationId": "searchImages",
+        "summary": "Search for images by keyword.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageSearchRequest"
+              },
+              "examples": {
+                "minimal": {
+                  "value": {
+                    "query": "Webb"
+                  }
+                },
+                "limited": {
+                  "value": {
+                    "query": "Webb",
+                    "max_results": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageSearchResponse"
+                },
+                "examples": {
+                  "matches": {
+                    "value": {
+                      "id": "req_example_images",
+                      "created": 1736672400,
+                      "latency_ms": 5,
+                      "query": {
+                        "original": "Webb"
+                      },
+                      "results": [
+                        {
+                          "id": "image-1",
+                          "title": "Webb telescope",
+                          "url": "https://example.org/webb.jpg",
+                          "host_page_url": "https://example.org/webb",
+                          "width": 1024,
+                          "height": 768,
+                          "alt": "The Webb telescope",
+                          "published_at": "2025-01-12T09:00:00Z"
+                        },
+                        {
+                          "id": "image-2",
+                          "url": "https://example.org/mirror.jpg",
+                          "published_at": null
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "id": "req_example_images",
+                      "created": 1736672400,
+                      "latency_ms": 5,
+                      "query": {
+                        "original": "Webb"
+                      },
+                      "results": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MediaError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/MediaError401"
+          },
+          "402": {
+            "$ref": "#/components/responses/MediaError402"
+          },
+          "403": {
+            "$ref": "#/components/responses/MediaError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/MediaError404"
+          },
+          "405": {
+            "$ref": "#/components/responses/MediaError405"
+          },
+          "415": {
+            "$ref": "#/components/responses/MediaError415"
+          },
+          "429": {
+            "$ref": "#/components/responses/MediaError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/MediaError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/MediaError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/MediaError504"
+          }
+        }
+      }
+    },
+    "/v1/videos": {
+      "post": {
+        "operationId": "searchVideos",
+        "summary": "Search for videos by keyword.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoSearchRequest"
+              },
+              "examples": {
+                "minimal": {
+                  "value": {
+                    "query": "Webb"
+                  }
+                },
+                "limited": {
+                  "value": {
+                    "query": "Webb",
+                    "max_results": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoSearchResponse"
+                },
+                "examples": {
+                  "matches": {
+                    "value": {
+                      "id": "req_example_videos",
+                      "created": 1736672400,
+                      "latency_ms": 5,
+                      "query": {
+                        "original": "Webb"
+                      },
+                      "results": [
+                        {
+                          "id": "video-1",
+                          "title": "Webb explained",
+                          "url": "https://example.org/watch/webb",
+                          "embedding_url": "https://example.org/embed/webb",
+                          "width": 1920,
+                          "height": 1080,
+                          "site_name": "Example Observatory",
+                          "description": "A guide to the Webb telescope.",
+                          "summary": "How Webb works.",
+                          "duration_seconds": 180,
+                          "published_at": "2025-01-12T09:00:00Z"
+                        },
+                        {
+                          "id": "video-2",
+                          "embedding_url": "https://example.org/embed/mirror",
+                          "published_at": null
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "id": "req_example_videos",
+                      "created": 1736672400,
+                      "latency_ms": 5,
+                      "query": {
+                        "original": "Webb"
+                      },
+                      "results": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MediaError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/MediaError401"
+          },
+          "402": {
+            "$ref": "#/components/responses/MediaError402"
+          },
+          "403": {
+            "$ref": "#/components/responses/MediaError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/MediaError404"
+          },
+          "405": {
+            "$ref": "#/components/responses/MediaError405"
+          },
+          "415": {
+            "$ref": "#/components/responses/MediaError415"
+          },
+          "429": {
+            "$ref": "#/components/responses/MediaError429"
+          },
+          "500": {
+            "$ref": "#/components/responses/MediaError500"
+          },
+          "502": {
+            "$ref": "#/components/responses/MediaError502"
+          },
+          "504": {
+            "$ref": "#/components/responses/MediaError504"
+          }
+        }
+      }
+    },
+    "/v1/fetch": {
+      "post": {
+        "tags": ["Fetch API"],
+        "summary": "Read a web page as Markdown",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FetchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "402": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "403": {
+            "description": "Target rejected by Fetch policy (fetch_forbidden) or billing restriction",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No usable page content (fetch_content_unavailable) or unknown endpoint",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "415": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiRetryableError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ApiRetryableError"
+          },
+          "504": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "operationId": "fetch"
+      }
+    },
+    "/v1/systemone": {
+      "post": {
+        "tags": ["Decisions API"],
+        "summary": "Evaluate structured questions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request (invalid_parameter) or token budget exceeded (token_budget_exceeded)",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "405": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "413": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "415": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiRetryableError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "502": {
+            "description": "Inference service unavailable (service_unavailable)",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "operationId": "decide"
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "tags": ["Decisions API"],
+        "summary": "List supported model IDs and aliases",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListModelsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiRetryableError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ApiRetryableError"
+          },
+          "504": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "operationId": "listModels"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+packages:
+  - packages/*
+  - tools/*
+
+allowBuilds:
+  esbuild: true
+
+overrides:
+  esbuild: ^0.28.1
+
+permissions:
+  tsdown:
+    skills: true
+
+skills:
+  dirs:
+    - .agents/skills

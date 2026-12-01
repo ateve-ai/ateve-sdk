@@ -1,0 +1,66 @@
+{
+  "models": {
+    "ErrorDetail": {
+      "generate": false
+    },
+    "ErrorResponse": {
+      "generate": false
+    },
+    "UserLocation": {
+      "javaImports": ["java.time.ZoneId"]
+    },
+    "LocaleSettings": {
+      "javaImports": []
+    },
+    "ContentOptions": {
+      "javaImports": []
+    },
+    "SearchRequest": {
+      "javaImports": [
+        "java.time.LocalDate",
+        "java.time.format.DateTimeParseException",
+        "java.util.List",
+        "java.util.Set",
+        "java.util.regex.Matcher",
+        "java.util.regex.Pattern"
+      ]
+    }
+  },
+  "fields": {
+    "ImageItem.width": {
+      "python": {
+        "required": false
+      }
+    },
+    "ImageItem.height": {
+      "python": {
+        "required": false
+      }
+    },
+    "ImageItem.alt": {
+      "python": {
+        "required": false
+      }
+    },
+    "SearchResult.images": {
+      "python": {
+        "defaultFactory": "list"
+      }
+    },
+    "TextOptions.max_characters": {
+      "python": {
+        "strict": true
+      }
+    },
+    "ImageSearchRequest.max_results": {
+      "python": {
+        "strict": true
+      }
+    },
+    "VideoSearchRequest.max_results": {
+      "python": {
+        "strict": true
+      }
+    }
+  }
+}

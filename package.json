@@ -1,0 +1,34 @@
+{
+  "name": "ateve-sdks",
+  "private": true,
+  "scripts": {
+    "bootstrap": "uv sync --locked --package ateve",
+    "generate": "node tools/codegen/src/turbo.ts run generate",
+    "generate:check": "node tools/codegen/src/turbo.ts run generate:check",
+    "versions:check": "node tools/codegen/src/versions.ts",
+    "version:bump": "node tools/codegen/src/version-bump.ts",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "lint": "node tools/codegen/src/turbo.ts run lint",
+    "typecheck": "node tools/codegen/src/turbo.ts run typecheck",
+    "test": "node tools/codegen/src/turbo.ts run test",
+    "build": "node tools/codegen/src/turbo.ts run build --filter=!@ateve/codegen",
+    "check": "node tools/codegen/src/turbo.ts run format:check && pnpm versions:check && pnpm locks:check && pnpm generate:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "locks:check": "uv lock --check"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.80.0",
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "error"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
